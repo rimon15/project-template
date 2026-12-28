@@ -1,5 +1,6 @@
 services:
   app:
+    image: app_name:dev
     init: true
     build:
       context: .

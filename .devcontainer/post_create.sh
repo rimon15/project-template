@@ -10,8 +10,8 @@ uv sync
 uv run pre-commit install
 
 # GIT CONFIGS
-git config --global user.email $GIT_USER_EMAIL
-git config --global user.name $GIT_USER_NAME
+git config --global user.email "$GIT_USER_EMAIL"
+git config --global user.name "$GIT_USER_NAME"
 git config --global core.editor 'vim'
 git config --global alias.pushf 'push --force-with-lease'
 git config --global alias.acpf '!git add . && git commit && git pushf'
