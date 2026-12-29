@@ -1,4 +1,4 @@
-FROM nvidia/cuda:13.0.3-cudnn-runtime-ubuntu24.04
+FROM nvidia/cuda:13.5.1-cudnn-runtime-ubuntu26.04
 
 # General stuff
 RUN apt update && apt install -y --no-install-recommends \
@@ -11,14 +11,20 @@ RUN apt update && apt install -y --no-install-recommends \
   ca-certificates \
   ncurses-term \
   openssh-client \
-  htop \
-  nvtop
+  htop
+
+# Ubuntu 26.04 ships NVTOP 3.2. Use the stable PPA for 4.x.
+RUN curl -fsSL 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x841D3BCEAB2EAB90D9FBCD98C39C03E944854141' \
+    -o /etc/apt/keyrings/nvtop.asc \
+  && echo 'deb [signed-by=/etc/apt/keyrings/nvtop.asc] https://ppa.launchpadcontent.net/quentiumyt/nvtop/ubuntu resolute main' \
+    > /etc/apt/sources.list.d/nvtop.list
 
 # C compiler and Python headers: Triton builds a small C module at runtime (vllm and torch.compile kernels)
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apt-get update --error-on=any && apt-get install -y --no-install-recommends \
+  nvtop \
   gcc \
   libc6-dev \
-  python3.12-dev
+  python3-dev
 
 # Matplotlib text.usetex support for plotting notebooks
 RUN apt-get update && apt-get install -y --no-install-recommends \
