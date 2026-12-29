@@ -14,6 +14,12 @@ RUN apt update && apt install -y --no-install-recommends \
   htop \
   nvtop
 
+# C compiler and Python headers: Triton builds a small C module at runtime (vllm and torch.compile kernels)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+  gcc \
+  libc6-dev \
+  python3.12-dev
+
 # Matplotlib text.usetex support for plotting notebooks
 RUN apt-get update && apt-get install -y --no-install-recommends \
   cm-super \
