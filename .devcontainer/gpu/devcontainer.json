@@ -1,6 +1,6 @@
 {
-  "name": "app_name",
-  "dockerComposeFile": "../compose.yaml",
+  "name": "app_name (GPU)",
+  "dockerComposeFile": ["../../compose.yaml", "../../compose.gpu.yaml"],
   "service": "app",
   "workspaceFolder": "/app",
   "mounts": [

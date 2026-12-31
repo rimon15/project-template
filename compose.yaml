@@ -1,11 +1,12 @@
+name: app_name_cpu
 services:
   app:
-    image: app_name:dev
+    image: app_name:dev-cpu
     init: true
     build:
       context: .
       dockerfile: ./Dockerfile
-    container_name: app_name
+    container_name: app_name_cpu
     ipc: host
     command: sleep infinity
     volumes:
@@ -17,10 +18,3 @@ services:
       - HF_HOME=/huggingface
       - GIT_USER_NAME=${GIT_USER_NAME}
       - GIT_USER_EMAIL=${GIT_USER_EMAIL}
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [ gpu ]

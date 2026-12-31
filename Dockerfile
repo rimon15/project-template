@@ -1,4 +1,5 @@
-FROM nvidia/cuda:13.5.1-cudnn-runtime-ubuntu26.04
+ARG BASE_IMAGE=ubuntu:26.04
+FROM ${BASE_IMAGE} AS base
 
 # General stuff
 RUN apt update && apt install -y --no-install-recommends \
@@ -11,17 +12,7 @@ RUN apt update && apt install -y --no-install-recommends \
   ca-certificates \
   ncurses-term \
   openssh-client \
-  htop
-
-# Ubuntu 26.04 ships NVTOP 3.2. Use the stable PPA for 4.x.
-RUN curl -fsSL 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x841D3BCEAB2EAB90D9FBCD98C39C03E944854141' \
-    -o /etc/apt/keyrings/nvtop.asc \
-  && echo 'deb [signed-by=/etc/apt/keyrings/nvtop.asc] https://ppa.launchpadcontent.net/quentiumyt/nvtop/ubuntu resolute main' \
-    > /etc/apt/sources.list.d/nvtop.list
-
-# C compiler and Python headers: Triton builds a small C module at runtime (vllm and torch.compile kernels)
-RUN apt-get update --error-on=any && apt-get install -y --no-install-recommends \
-  nvtop \
+  htop \
   gcc \
   libc6-dev \
   python3-dev
@@ -58,3 +49,15 @@ RUN ~/.fzf/install --all
 ADD https://astral.sh/uv/install.sh /uv-installer.sh
 RUN sh /uv-installer.sh && rm /uv-installer.sh
 ENV PATH="/root/.local/bin/:$PATH"
+
+FROM base AS gpu
+
+# Ubuntu 26.04 ships NVTOP 3.2. Use the stable PPA for 4.x.
+RUN curl -fsSL 'https://keyserver.ubuntu.com/pks/lookup?op=get&search=0x841D3BCEAB2EAB90D9FBCD98C39C03E944854141' \
+    -o /etc/apt/keyrings/nvtop.asc \
+  && echo 'deb [signed-by=/etc/apt/keyrings/nvtop.asc] https://ppa.launchpadcontent.net/quentiumyt/nvtop/ubuntu resolute main' \
+    > /etc/apt/sources.list.d/nvtop.list
+RUN apt-get update --error-on=any && apt-get install -y --no-install-recommends nvtop
+
+# Default builds use the shared tools without the GPU packages.
+FROM base AS cpu
